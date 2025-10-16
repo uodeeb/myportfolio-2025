@@ -1,0 +1,47 @@
+{
+  "@context": "https://schema.org",
+  "@type": "Person",
+  "name": "Mohammad Allam",
+  "url": "https://mohammad-allam-portfolio.com",
+  "image": "https://mohammad-allam-portfolio.com/og-image.jpg",
+  "sameAs": [
+    "https://www.linkedin.com/in/uodeeb/",
+    "https://github.com/uodeeb",
+    "https://preply.in/MOHAMMAD6EN27851427",
+    "https://www.offerlna.com/",
+    "https://play.google.com/store/apps/dev?id=5477578670606209861&hl=en"
+  ],
+  "jobTitle": "Web Development Instructor & Mentor",
+  "worksFor": [
+    {
+      "@type": "Organization",
+      "name": "Information Technology Institute (ITI)",
+      "url": "https://www.iti.gov.eg/"
+    },
+    {
+      "@type": "Organization",
+      "name": "Udacity",
+      "url": "https://www.udacity.com/"
+    }
+  ],
+  "alumniOf": {
+    "@type": "EducationalOrganization",
+    "name": "Asyut University",
+    "url": "https://www.aun.edu.eg/"
+  },
+  "knowsAbout": [
+    "Web Development",
+    "Frontend Development",
+    "React",
+    "JavaScript",
+    "HTML",
+    "CSS",
+    "Node.js",
+    "Express",
+    "Teaching",
+    "Mentoring",
+    "AI Training"
+  ],
+  "description": "Passionate Web Development Instructor with over 6 years of experience dedicated to transforming lives through immersive tech education. Specializing in HTML, CSS, JavaScript, React, Node.js, and more."
+}
+
