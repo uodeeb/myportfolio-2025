@@ -1,0 +1,30 @@
+
+> mohammad-allam-portfolio@0.0.0 build /home/ubuntu/aegis_project/mohammad-allam-portfolio
+> vite build
+
+vite v6.3.5 building for production...
+transforming...
+✓ 4 modules transformed.
+✗ Build failed in 80ms
+error during build:
+[vite:esbuild] Transform failed with 1 error:
+/home/ubuntu/aegis_project/mohammad-allam-portfolio/src/App.jsx:1:3: ERROR: Unterminated string literal
+file: /home/ubuntu/aegis_project/mohammad-allam-portfolio/src/App.jsx:1:3
+
+Unterminated string literal
+1  |  '''
+   |     ^
+2  |  import { useState, useEffect, useRef } from 'react'
+3  |  import { motion, useScroll, useTransform, AnimatePresence } from 'framer-motion'
+
+    at failureErrorWithLog (/home/ubuntu/aegis_project/mohammad-allam-portfolio/node_modules/.pnpm/esbuild@0.25.4/node_modules/esbuild/lib/main.js:1463:15)
+    at /home/ubuntu/aegis_project/mohammad-allam-portfolio/node_modules/.pnpm/esbuild@0.25.4/node_modules/esbuild/lib/main.js:734:50
+    at responseCallbacks.<computed> (/home/ubuntu/aegis_project/mohammad-allam-portfolio/node_modules/.pnpm/esbuild@0.25.4/node_modules/esbuild/lib/main.js:601:9)
+    at handleIncomingPacket (/home/ubuntu/aegis_project/mohammad-allam-portfolio/node_modules/.pnpm/esbuild@0.25.4/node_modules/esbuild/lib/main.js:656:12)
+    at Socket.readFromStdout (/home/ubuntu/aegis_project/mohammad-allam-portfolio/node_modules/.pnpm/esbuild@0.25.4/node_modules/esbuild/lib/main.js:579:7)
+    at Socket.emit (node:events:524:28)
+    at addChunk (node:internal/streams/readable:561:12)
+    at readableAddChunkPushByteMode (node:internal/streams/readable:512:3)
+    at Readable.push (node:internal/streams/readable:392:5)
+    at Pipe.onStreamRead (node:internal/stream_base_commons:189:23)
+ ELIFECYCLE  Command failed with exit code 1.
