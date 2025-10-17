@@ -274,7 +274,7 @@ function App() {
                 From 2004 to 2015, I was committed to a life of dedication: Veterinarian, Pharma, Pharmacy Owner. A decade spent in a blueprint that was no longer mine.
               </p>
               <p className="text-lg text-gray-400 italic">
-                *Struggle: The slow, agonizing realization of a life unfulfilled.*
+                <span className="italic text-gray-400">*Struggle: The slow, agonizing realization of a life unfulfilled.*</span>
               </p>
             </div>
           </motion.div>
@@ -298,7 +298,7 @@ function App() {
             />
             <h3 className="text-4xl font-bold text-yellow-400 mb-6">The Breaking Point</h3>
             <p className="text-2xl text-gray-300 leading-relaxed mb-6">
-              In late 2015, the decision was made. The comfort was gone. The blueprint was **torn up**.
+              In late 2015, the decision was made. The comfort was gone. The blueprint was <span className="font-bold text-red-500">torn up</span>.
             </p>
             <p className="text-xl text-red-400 font-bold">
               The Call to Adventure: A new life must be built.
@@ -345,10 +345,10 @@ function App() {
               />
               <h3 className="text-4xl font-bold text-yellow-300 mb-4">The Launchpad</h3>
               <p className="text-xl text-gray-300 leading-relaxed mb-4">
-                **2018:** Chosen for the **Google Africa Developer Scholarship (GADS)**. Six months. Eight projects. The moment the true path was revealed.
+                <span className="font-bold">2018:</span> Chosen for the <span className="font-bold text-yellow-300">Google Africa Developer Scholarship (GADS)</span>. Six months. Eight projects. The moment the true path was revealed.
               </p>
               <p className="text-lg text-yellow-500 font-bold">
-                *Success: The foundation is set. The ascent begins.*
+                <span className="italic text-gray-400">*Success: The foundation is set. The ascent begins.*</span>
               </p>
             </div>
           </motion.div>
@@ -509,7 +509,7 @@ function App() {
                 The journey came full circle: Session Leader, Mentor, Instructor (Udacity, ITI). The passion to empower others.
               </p>
               <p className="text-lg text-cyan-500 font-bold">
-                *The Return: Guiding the next generation of architects.*
+                <span className="italic text-gray-400">*The Return: Guiding the next generation of architects.*</span>
               </p>
             </div>
           </motion.div>
@@ -537,7 +537,7 @@ function App() {
             <div className="relative z-10 text-center">
               <h3 className="text-6xl md:text-8xl font-black text-white mb-6 drop-shadow-xl">THE ARCHITECT</h3>
               <p className="text-3xl md:text-5xl font-light text-yellow-400 italic mb-8">
-                Today, I mentor, teach, speak, and build with **React and AI**.
+                Today, I mentor, teach, speak, and build with <span className="font-bold">React and AI</span>.
               </p>
               <p className="text-xl text-red-400 font-bold">
                 The Blueprint is Complete. The Foundation is Set.
