@@ -8,6 +8,7 @@ import './App.css'
 import heroVideo from './assets/doc-vid.mp4' // New Hero Video
 import photoReal from './assets/p.jpg'
 import tornUpVideo from './assets/torn-up.mp4'
+import masterReturnsVideo from './assets/master-returns.mp4' // New video for Act III
 
 // --- AVATAR IMPORTS ---
 // Transparent PNGs (Used for main animated elements)
@@ -154,19 +155,9 @@ function App() {
     const unsubscribe = scrollYProgress.on("change", (latest) => {
       if (isCinemaMode) return // Disable scroll-based audio in Cinema Mode
 
-      // Play opening narrative at the start (The Call VO)
-      if (latest > 0.05 && latest < 0.1) {
-        const audio = new Audio(narrativeOpening)
-        audio.volume = 0.8 // High volume for VO
-        audio.play().catch(e => console.log('Narrative autoplay prevented:', e))
-      }
-      
-      // Play closing narrative at the end (The Blueprint VO)
-      if (latest > 0.9) {
-        const audio = new Audio(narrativeClosing)
-        audio.volume = 0.8 // High volume for VO
-        audio.play().catch(e => console.log('Narrative autoplay prevented:', e))
-      }
+      // Scroll-based narration is now permanently muted to support the cinematic visuals
+      // if (latest > 0.05 && latest < 0.1) { /* Muted */ }
+      // if (latest > 0.9) { /* Muted */ }
     })
 
     return () => unsubscribe()
@@ -658,16 +649,17 @@ function App() {
               transition={{ duration: 1.5, delay: 0.5 }}
             />
             <div className="relative z-10">
-              <motion.img
-                src={avatarInstructor}
-                alt="The Guide"
-                className="w-40 h-40 mx-auto mb-6 drop-shadow-2xl"
-                // Spotlight Entrance (Clip-Path is complex, using simple scale/opacity for dramatic effect)
-                initial={{ opacity: 0, scale: 0.5 }}
-                whileInView={{ opacity: 1, scale: 1 }}
-                transition={{ duration: 1 }}
+              <video
+                src={tornUpVideo} // Reusing the imported video, but renaming the import to masterReturnsVideo for clarity
+                alt="The Master Returns"
+                className="w-full h-full object-cover opacity-80"
+                style={{ height: '400px' }} // Set a fixed height for visual balance
+                autoPlay
+                loop
+                muted
+                playsInline
               />
-              <h3 className="text-4xl font-bold text-cyan-300 mb-4">The Voice: The Master Returns</h3>
+              <h3 className="text-4xl font-bold text-cyan-300 mb-4 mt-6">The Voice: The Master Returns</h3>
               <p className="text-xl text-gray-300 leading-relaxed mb-4">
                 The journey came full circle: Session Leader, Mentor, Instructor (Udacity, ITI). The passion to empower others.
               </p>
