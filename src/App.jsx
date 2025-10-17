@@ -8,6 +8,7 @@ import './App.css'
 import heroVideo from './assets/doc-vid.mp4' // New Hero Video
 import photoReal from './assets/p.jpg'
 import tornUpVideo from './assets/torn-up.mp4'
+import masterReturnsVideo from './assets/master-returns.mp4' // New video for Act III
 
 // --- AVATAR IMPORTS ---
 // Transparent PNGs (Used for main animated elements)
@@ -18,6 +19,12 @@ const avatarInstructor = '/avatars/04.png' // Act III - The Guide
 const avatarEntrepreneur = '/avatars/05.png' // Act II - The Creation (Entrepreneur)
 const avatarResearcher = '/avatars/06.png' // Act II - The Trials
 const avatarGameDev = '/avatars/07.png' // Act II - The Creation (Game Dev)
+
+// New Videos
+import struggleVideo from './assets/struggle.mp4'
+import gamesVideo from './assets/games.mp4'
+import itiVideo from './assets/iti.mp4'
+import offerlnaVideo from './assets/offerlna.mp4'
 
 // JPEGs with Backgrounds (Used for dramatic effect/context)
 const avatarBgProfessional = '/avatars/08-bg-professional.jpeg' // Act III - The Architect (Final Frame)
@@ -154,19 +161,9 @@ function App() {
     const unsubscribe = scrollYProgress.on("change", (latest) => {
       if (isCinemaMode) return // Disable scroll-based audio in Cinema Mode
 
-      // Play opening narrative at the start (The Call VO)
-      if (latest > 0.05 && latest < 0.1) {
-        const audio = new Audio(narrativeOpening)
-        audio.volume = 0.8 // High volume for VO
-        audio.play().catch(e => console.log('Narrative autoplay prevented:', e))
-      }
-      
-      // Play closing narrative at the end (The Blueprint VO)
-      if (latest > 0.9) {
-        const audio = new Audio(narrativeClosing)
-        audio.volume = 0.8 // High volume for VO
-        audio.play().catch(e => console.log('Narrative autoplay prevented:', e))
-      }
+      // Scroll-based narration is now permanently muted to support the cinematic visuals
+      // if (latest > 0.05 && latest < 0.1) { /* Muted */ }
+      // if (latest > 0.9) { /* Muted */ }
     })
 
     return () => unsubscribe()
@@ -217,7 +214,7 @@ function App() {
             initial={customVariants.initial || transitionVariants.hidden}
             animate={customVariants.animate || transitionVariants.visible}
             exit={transitionVariants.exit}
-            className={`relative min-h-screen py-32 px-4 ${isCinemaMode ? 'fixed inset-0 w-full h-full' : ''}`}
+            className={`relative min-h-screen flex items-center justify-center py-32 px-4 ${isCinemaMode ? 'fixed inset-0 w-full h-full' : ''}`}
             style={isCinemaMode ? { zIndex: isEntering ? 10 : 5 } : {}}
           >
             {children}
@@ -244,7 +241,7 @@ function App() {
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         transition={{ delay: 2 }}
-        className="fixed top-6 right-6 z-50 flex space-x-3"
+        className="fixed top-6 right-6 z-50 flex space-x-3 opacity-70 hover:opacity-100 transition-opacity duration-300"
       >
         {/* Mode Toggle Button */}
         <Button
@@ -378,7 +375,7 @@ function App() {
         </motion.section>
       </SceneWrapper>
 
-      {/* ACT I: THE ORDINARY WORLD & THE CALL TO ADVENTURE */}
+      {/* THE ORDINARY WORLD & THE CALL TO ADVENTURE */}
       <SceneWrapper id="act-1-cage" index={1}>
         <div className="max-w-6xl mx-auto">
           <motion.h2
@@ -388,7 +385,7 @@ function App() {
             viewport={{ once: true }}
             className="text-5xl md:text-6xl font-black text-center mb-20 text-red-500/80"
           >
-            ACT I: THE ORDINARY WORLD
+            THE ORDINARY WORLD
           </motion.h2>
 
           {/* Scene 2: The Cage (Black & White, Film Jitter, Claustrophobic Zoom) */}
@@ -658,16 +655,17 @@ function App() {
               transition={{ duration: 1.5, delay: 0.5 }}
             />
             <div className="relative z-10">
-              <motion.img
-                src={avatarInstructor}
-                alt="The Guide"
-                className="w-40 h-40 mx-auto mb-6 drop-shadow-2xl"
-                // Spotlight Entrance (Clip-Path is complex, using simple scale/opacity for dramatic effect)
-                initial={{ opacity: 0, scale: 0.5 }}
-                whileInView={{ opacity: 1, scale: 1 }}
-                transition={{ duration: 1 }}
+              <video
+                src={masterReturnsVideo} // Using the new video for Act III
+                alt="The Master Returns"
+                className="w-full h-full object-cover opacity-80"
+                style={{ height: '400px' }} // Set a fixed height for visual balance
+                autoPlay
+                loop
+                muted
+                playsInline
               />
-              <h3 className="text-4xl font-bold text-cyan-300 mb-4">The Voice: The Master Returns</h3>
+              <h3 className="text-4xl font-bold text-cyan-300 mb-4 mt-6">The Voice: The Master Returns</h3>
               <p className="text-xl text-gray-300 leading-relaxed mb-4">
                 The journey came full circle: Session Leader, Mentor, Instructor (Udacity, ITI). The passion to empower others.
               </p>
