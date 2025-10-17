@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef } from 'react'
 import { motion, useScroll, useTransform, AnimatePresence } from 'framer-motion'
 import { Button } from '@/components/ui/button.jsx'
-import { ExternalLink, Linkedin, Github, Mail, Play, Volume2, VolumeX } from 'lucide-react'
+import { ExternalLink, Linkedin, Github, Mail, Play, Volume2, VolumeX, Scroll } from 'lucide-react' // Added Scroll icon
 import './App.css'
 
 // Import assets - Real photo
@@ -34,26 +34,93 @@ import cinematicMusic from './assets/audio/cinematic_music.mp3'
 const sfxPaperTear = narrativeOpening // Using an existing audio for a sharp sound effect
 const sfxDing = narrativeClosing // Using an existing audio for a triumphant sound effect
 
+// --- SCENE MAPPING ---
+// Map the sections to an array for Cinema Mode
+const SCENES = [
+  'title', // 0: Title Card
+  'act-1-cage', // 1: Scene 2: The Cage
+  'act-1-pivot', // 2: Scene 3: The Breaking Point
+  'act-2-launchpad', // 3: Scene 5: The Launchpad
+  'act-2-trials', // 4: Scene 6: The Training Montage
+  'act-2-creation', // 5: Scene 7: The Creation
+  'act-3-return', // 6: Scene 8: The Return
+  'act-3-mastery', // 7: Scene 9: The Mastery
+  'act-3-architect', // 8: Scene 10: The Architect
+  'final-scene', // 9: FINAL SCENE
+]
+
+const SCENE_DURATION = 7000 // 7 seconds per scene in Cinema Mode
+
 function App() {
   const [musicPlaying, setMusicPlaying] = useState(false)
   const [musicMuted, setMusicMuted] = useState(false)
+  const [isCinemaMode, setIsCinemaMode] = useState(false) // New state for Cinema Mode
+  const [currentSceneIndex, setCurrentSceneIndex] = useState(0) // New state for current scene
   const musicRef = useRef(null)
   const { scrollYProgress } = useScroll()
+  const mainContainerRef = useRef(null)
 
-  // Initialize background music
+  // --- CINEMA MODE LOGIC ---
+  useEffect(() => {
+    let timer
+
+    if (isCinemaMode) {
+      // 1. Disable Scroll
+      document.body.style.overflow = 'hidden'
+      
+      // 2. Auto-play logic
+      if (currentSceneIndex < SCENES.length) {
+        timer = setTimeout(() => {
+          setCurrentSceneIndex(prev => prev + 1)
+        }, SCENE_DURATION)
+      } else {
+        // End of movie, switch back to scroll mode
+        setIsCinemaMode(false)
+        setCurrentSceneIndex(0) // Reset for next time
+      }
+
+      // 3. Focus the current scene (for visual clarity, though scroll is disabled)
+      const sceneId = SCENES[currentSceneIndex]
+      const sceneElement = document.getElementById(sceneId)
+      if (sceneElement) {
+        sceneElement.scrollIntoView({ behavior: 'smooth', block: 'start' })
+      }
+    } else {
+      // Re-enable scroll
+      document.body.style.overflow = 'auto'
+    }
+
+    return () => clearTimeout(timer)
+  }, [isCinemaMode, currentSceneIndex])
+
+  // Function to toggle the mode
+  const toggleMode = () => {
+    setIsCinemaMode(prev => {
+      const newState = !prev
+      if (newState) {
+        setCurrentSceneIndex(0) // Start from the beginning
+        // Ensure music is playing and not muted when starting cinema mode
+        if (musicRef.current && musicRef.current.paused) {
+          musicRef.current.play().catch(e => console.log('Music play failed:', e))
+        }
+        setMusicMuted(false)
+      }
+      return newState
+    })
+  }
+
+  // --- AUDIO LOGIC (Modified for Cinema Mode) ---
   useEffect(() => {
     musicRef.current = new Audio(cinematicMusic)
     musicRef.current.loop = true
     musicRef.current.volume = 0.05 // REDUCED VOLUME for low, uneasy hum
     
-    // Attempt to play music (may be blocked by browser autoplay policy)
     const playMusic = async () => {
       try {
         await musicRef.current.play()
         setMusicPlaying(true)
       } catch (e) {
         console.log('Music autoplay prevented:', e)
-        // User will need to click to start music
       }
     }
     
@@ -83,6 +150,8 @@ function App() {
   // Play narrative audio at specific scroll positions (Only Opening/Closing VOs)
   useEffect(() => {
     const unsubscribe = scrollYProgress.on("change", (latest) => {
+      if (isCinemaMode) return // Disable scroll-based audio in Cinema Mode
+
       // Play opening narrative at the start (The Call VO)
       if (latest > 0.05 && latest < 0.1) {
         const audio = new Audio(narrativeOpening)
@@ -99,138 +168,212 @@ function App() {
     })
 
     return () => unsubscribe()
-  }, [scrollYProgress])
+  }, [scrollYProgress, isCinemaMode])
 
-  // Scroll-driven transforms for cinematic parallax effects
+  // Scroll-driven transforms for cinematic parallax effects (Only active in Scroll Mode)
   const heroY = useTransform(scrollYProgress, [0, 0.2], [0, -150])
   const heroOpacity = useTransform(scrollYProgress, [0, 0.15], [1, 0])
   const heroScale = useTransform(scrollYProgress, [0, 0.2], [1, 1.2])
 
-  return (
-    <div className="relative bg-gradient-to-b from-slate-950 via-slate-900 to-slate-950 text-white overflow-x-hidden">
-      {/* Film Progress Bar */}
-      <motion.div
-        className="fixed top-0 left-0 right-0 h-2 bg-gradient-to-r from-red-600 via-yellow-400 to-blue-600 z-50 origin-left shadow-lg shadow-red-600/50"
-        style={{ scaleX: scrollYProgress }}
-      />
+  // Helper component for advanced transitions
+  const SceneWrapper = ({ id, index, children }) => {
+    const isVisible = isCinemaMode ? index === currentSceneIndex : true
+    const isExiting = isCinemaMode ? index === currentSceneIndex - 1 : false
+    const isEntering = isCinemaMode ? index === currentSceneIndex : false
+    
+    const transitionVariants = {
+      hidden: { opacity: 0, scale: 0.95 },
+      visible: { opacity: 1, scale: 1, transition: { duration: 1.5, ease: "easeInOut" } },
+      exit: { opacity: 0, scale: 1.05, transition: { duration: 1.5, ease: "easeInOut" } },
+      
+      // Advanced Transitions
+      irisWipe: { clipPath: isEntering ? 'circle(0% at 50% 50%)' : 'circle(100% at 50% 50%)', transition: { duration: 1.5, ease: "easeInOut" } },
+      flash: { filter: isEntering ? 'brightness(1)' : 'brightness(5)', transition: { duration: 0.5, ease: "easeOut" } },
+    }
 
-      {/* Music Control Button */}
-      <motion.button
+    // Apply specific transition logic
+    let customVariants = {}
+    if (isCinemaMode) {
+      if (index === 1 && isEntering) { // Scene 1 -> Scene 2 (Iris Wipe)
+        customVariants.initial = transitionVariants.irisWipe
+        customVariants.animate = { clipPath: 'circle(100% at 50% 50%)', transition: { duration: 1.5, ease: "easeInOut" } }
+      } else if (index === 2 && isEntering) { // Scene 2 -> Scene 3 (Flash)
+        customVariants.initial = transitionVariants.flash
+        customVariants.animate = { filter: 'brightness(1)', transition: { duration: 0.5, ease: "easeOut", delay: 0.5 } }
+      } else {
+        customVariants.initial = transitionVariants.hidden
+        customVariants.animate = transitionVariants.visible
+      }
+    }
+
+    return (
+      <AnimatePresence>
+        {(isVisible || isExiting) && (
+          <motion.section
+            id={id}
+            key={id}
+            initial={customVariants.initial || transitionVariants.hidden}
+            animate={customVariants.animate || transitionVariants.visible}
+            exit={transitionVariants.exit}
+            className={`relative min-h-screen py-32 px-4 ${isCinemaMode ? 'fixed inset-0 w-full h-full' : ''}`}
+            style={isCinemaMode ? { zIndex: isEntering ? 10 : 5 } : {}}
+          >
+            {children}
+          </motion.section>
+        )}
+      </AnimatePresence>
+    )
+  }
+  
+  // --- MAIN RENDER ---
+  return (
+    <div ref={mainContainerRef} className={`relative bg-gradient-to-b from-slate-950 via-slate-900 to-slate-950 text-white ${isCinemaMode ? 'overflow-hidden' : 'overflow-x-hidden'}`}>
+      
+      {/* Film Progress Bar (Only visible in Scroll Mode) */}
+      {!isCinemaMode && (
+        <motion.div
+          className="fixed top-0 left-0 right-0 h-2 bg-gradient-to-r from-red-600 via-yellow-400 to-blue-600 z-50 origin-left shadow-lg shadow-red-600/50"
+          style={{ scaleX: scrollYProgress }}
+        />
+      )}
+
+      {/* Control Buttons Container */}
+      <motion.div
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         transition={{ delay: 2 }}
-        onClick={toggleMusic}
-        className="fixed top-6 right-6 z-50 bg-slate-800/80 backdrop-blur-sm p-3 rounded-full border border-red-600/50 hover:bg-slate-700 transition-all"
+        className="fixed top-6 right-6 z-50 flex space-x-3"
       >
-        {musicMuted ? <VolumeX className="w-6 h-6 text-red-400" /> : <Volume2 className="w-6 h-6 text-red-400" />}
-      </motion.button>
+        {/* Mode Toggle Button */}
+        <Button
+          onClick={toggleMode}
+          className={`bg-slate-800/80 backdrop-blur-sm p-3 rounded-full border hover:bg-slate-700 transition-all ${isCinemaMode ? 'border-yellow-400/80' : 'border-red-600/50'}`}
+          title={isCinemaMode ? 'Switch to Scroll Mode' : 'Switch to Cinema Mode'}
+        >
+          {isCinemaMode ? <Scroll className="w-6 h-6 text-yellow-400" /> : <Play className="w-6 h-6 text-red-400" />}
+        </Button>
 
+        {/* Music Control Button */}
+        <Button
+          onClick={toggleMusic}
+          className="bg-slate-800/80 backdrop-blur-sm p-3 rounded-full border border-red-600/50 hover:bg-slate-700 transition-all"
+          title={musicMuted ? 'Unmute Music' : 'Mute Music'}
+        >
+          {musicMuted ? <VolumeX className="w-6 h-6 text-red-400" /> : <Volume2 className="w-6 h-6 text-red-400" />}
+        </Button>
+      </motion.div>
+
+      {/* --- SCENE RENDERING --- */}
       {/* OPENING: THE CINEMATIC TITLE CARD */}
-      <motion.section
-        className="relative min-h-screen flex items-center justify-center overflow-hidden"
-        style={{ y: heroY, opacity: heroOpacity, scale: heroScale }}
-      >
-        {/* Animated background with dramatic tint */}
-        <div className="absolute inset-0 bg-gradient-to-br from-red-900/30 via-slate-900/30 to-blue-900/30" />
-        <div className="absolute inset-0 opacity-10 bg-[url('data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIzMDAiIGhlaWdodD0iMzAwIj48ZmlsdGVyIGlkPSJhIj48ZmVUdXJidWxlbmNlIGJhc2VGcmVxdWVuY3k9Ii43NSIgc3RpdGNoVGlsZXM9InN0aXRjaCIgdHlwZT0iZnJhY3RhbE5vaXNlIi8+PGZlQ29sb3JNYXRyaXggdHlwZT0ic2F0dXJhdGUiIHZhbHVlcz0iMCIvPjwvZmlsdGVyPjxwYXRoIGQ9Ik0wIDBoMzAwdjMwMEgweiIgZmlsdGVyPSJ1cmwoI2EpIiBvcGFjaXR5PSIuMDUiLz48L3N2Zz4=')]" />
-        
-        <div className="relative z-10 text-center px-4 max-w-5xl mx-auto">
-          {/* Main Avatar - Hero Shot */}
-          <motion.div
-            initial={{ scale: 0, opacity: 0 }}
-            animate={{ scale: 1, opacity: 1 }}
-            transition={{ duration: 1.5, type: "spring", bounce: 0.4 }}
-            className="mb-12"
-          >
-            <img
-              src={avatarMain}
-              alt="Mohammad Allam - The Architect"
-              className="w-64 h-64 md:w-80 md:h-80 mx-auto drop-shadow-2xl"
-            />
-          </motion.div>
-
-          {/* Cinematic Title with Lens Flare Effect */}
-          <motion.div
-            initial="hidden"
-            animate="visible"
-            variants={{
-              visible: { transition: { staggerChildren: 0.2, delayChildren: 0.8 } },
-              hidden: {}
-            }}
-          >
-            <motion.h1
-              variants={{
-                hidden: { y: 100, opacity: 0 },
-                visible: { y: 0, opacity: 1, transition: { type: "spring", duration: 1.2 } }
-              }}
-              className="text-6xl md:text-8xl font-black mb-6 bg-gradient-to-r from-yellow-400 via-white to-red-400 bg-clip-text text-transparent drop-shadow-lg relative"
-            >
-              THE ARCHITECT OF CHANGE
-              {/* Lens Flare Effect */}
-              <motion.div
-                initial={{ opacity: 0, scale: 0.5 }}
-                animate={{ opacity: 1, scale: 1 }}
-                transition={{ delay: 1.5, duration: 0.5 }}
-                className="absolute inset-0 bg-yellow-300/50 blur-xl mix-blend-lighten"
-              />
-            </motion.h1>
-            <motion.p
-              variants={{
-                hidden: { y: 50, opacity: 0 },
-                visible: { y: 0, opacity: 1, transition: { duration: 0.8 } }
-              }}
-              className="text-2xl md:text-4xl text-gray-300 font-light mb-4 italic"
-            >
-              A Blueprint for a New Life
-            </motion.p>
-            <motion.p
-              variants={{
-                hidden: { y: 50, opacity: 0 },
-                visible: { y: 0, opacity: 1, transition: { duration: 0.8 } }
-            }}
-              className="text-xl md:text-2xl text-red-400 font-semibold"
-            >
-              STARRING MOHAMMAD ALLAM
-            </motion.p>
-          </motion.div>
-
-          {/* Scroll Indicator */}
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ delay: 2, duration: 1 }}
-            className="mt-16 animate-pulse"
-          >
-            <p className="text-sm text-gray-400 mb-2">SCROLL TO BEGIN ACT I ↓</p>
-          </motion.div>
-        </div>
-
-        {/* Floating particles effect */}
-        <div className="absolute inset-0 overflow-hidden pointer-events-none">
-          {[...Array(20)].map((_, i) => (
+      <SceneWrapper id="title" index={0}>
+        <motion.section
+          className="relative min-h-screen flex items-center justify-center overflow-hidden"
+          style={!isCinemaMode ? { y: heroY, opacity: heroOpacity, scale: heroScale } : {}}
+        >
+          {/* Animated background with dramatic tint */}
+          <div className="absolute inset-0 bg-gradient-to-br from-red-900/30 via-slate-900/30 to-blue-900/30" />
+          <div className="absolute inset-0 opacity-10 bg-[url('data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIzMDAiIGhlaWdodD0iMzAwIj48ZmlsdGVyIGlkPSJhIj48ZmVUdXJidWxlbmNlIGJhc2VGcmVxdWVuY3k9Ii43NSIgc3RpdGNoVGlsZXM9InN0aXRjaCIgdHlwZT0iZnJhY3RhbE5vaXNlIi8+PGZlQ29sb3JNYXRyaXggdHlwZT0ic2F0dXJhdGUiIHZhbHVlcz0iMCIvPjwvZmlsdGVyPjxwYXRoIGQ9Ik0wIDBoMzAwdjMwMEgweiIgZmlsdGVyPSJ1cmwoI2EpIiBvcGFjaXR5PSIuMDUiLz48L3N2Zz4=')]" />
+          
+          <div className="relative z-10 text-center px-4 max-w-5xl mx-auto">
+            {/* Main Avatar - Hero Shot */}
             <motion.div
-              key={i}
-              className="absolute w-2 h-2 bg-red-400/30 rounded-full"
-              style={{
-                left: `${Math.random() * 100}%`,
-                top: `${Math.random() * 100}%`,
+              initial={{ scale: 0, opacity: 0 }}
+              animate={{ scale: 1, opacity: 1 }}
+              transition={{ duration: 1.5, type: "spring", bounce: 0.4 }}
+              className="mb-12"
+            >
+              <img
+                src={avatarMain}
+                alt="Mohammad Allam - The Architect"
+                className="w-64 h-64 md:w-80 md:h-80 mx-auto drop-shadow-2xl"
+              />
+            </motion.div>
+
+            {/* Cinematic Title with Lens Flare Effect */}
+            <motion.div
+              initial="hidden"
+              animate="visible"
+              variants={{
+                visible: { transition: { staggerChildren: 0.2, delayChildren: 0.8 } },
+                hidden: {}
               }}
-              animate={{
-                y: [0, -100, 0],
-                opacity: [0, 1, 0],
+            >
+              <motion.h1
+                variants={{
+                  hidden: { y: 100, opacity: 0 },
+                  visible: { y: 0, opacity: 1, transition: { type: "spring", duration: 1.2 } }
+                }}
+                className="text-6xl md:text-8xl font-black mb-6 bg-gradient-to-r from-yellow-400 via-white to-red-400 bg-clip-text text-transparent drop-shadow-lg relative"
+              >
+                THE ARCHITECT OF CHANGE
+                {/* Lens Flare Effect */}
+                <motion.div
+                  initial={{ opacity: 0, scale: 0.5 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  transition={{ delay: 1.5, duration: 0.5 }}
+                  className="absolute inset-0 bg-yellow-300/50 blur-xl mix-blend-lighten"
+                />
+              </motion.h1>
+              <motion.p
+                variants={{
+                  hidden: { y: 50, opacity: 0 },
+                  visible: { y: 0, opacity: 1, transition: { duration: 0.8 } }
+                }}
+                className="text-2xl md:text-4xl text-gray-300 font-light mb-4 italic"
+              >
+                A Blueprint for a New Life
+              </motion.p>
+              <motion.p
+                variants={{
+                  hidden: { y: 50, opacity: 0 },
+                  visible: { y: 0, opacity: 1, transition: { duration: 0.8 } }
               }}
-              transition={{
-                duration: 3 + Math.random() * 2,
-                repeat: Infinity,
-                delay: Math.random() * 2,
-              }}
-            />
-          ))}
-        </div>
-      </motion.section>
+                className="text-xl md:text-2xl text-red-400 font-semibold"
+              >
+                STARRING MOHAMMAD ALLAM
+              </motion.p>
+            </motion.div>
+
+            {/* Scroll Indicator (Only visible in Scroll Mode) */}
+            {!isCinemaMode && (
+              <motion.div
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                transition={{ delay: 2, duration: 1 }}
+                className="mt-16 animate-pulse"
+              >
+                <p className="text-sm text-gray-400 mb-2">SCROLL TO BEGIN ACT I ↓</p>
+              </motion.div>
+            )}
+          </div>
+
+          {/* Floating particles effect */}
+          <div className="absolute inset-0 overflow-hidden pointer-events-none">
+            {[...Array(20)].map((_, i) => (
+              <motion.div
+                key={i}
+                className="absolute w-2 h-2 bg-red-400/30 rounded-full"
+                style={{
+                  left: `${Math.random() * 100}%`,
+                  top: `${Math.random() * 100}%`,
+                }}
+                animate={{
+                  y: [0, -100, 0],
+                  opacity: [0, 1, 0],
+                }}
+                transition={{
+                  duration: 3 + Math.random() * 2,
+                  repeat: Infinity,
+                  delay: Math.random() * 2,
+                }}
+              />
+            ))}
+          </div>
+        </motion.section>
+      </SceneWrapper>
 
       {/* ACT I: THE ORDINARY WORLD & THE CALL TO ADVENTURE */}
-      <section id="act-1" className="relative min-h-screen py-32 px-4">
+      <SceneWrapper id="act-1-cage" index={1}>
         <div className="max-w-6xl mx-auto">
           <motion.h2
             initial={{ opacity: 0, y: 50 }}
@@ -278,8 +421,12 @@ function App() {
               </p>
             </div>
           </motion.div>
+        </div>
+      </SceneWrapper>
 
-          {/* Scene 3: The Breaking Point (Color Flash, Paper Tear) */}
+      {/* Scene 3: The Breaking Point (Color Flash, Paper Tear) */}
+      <SceneWrapper id="act-1-pivot" index={2}>
+        <div className="max-w-6xl mx-auto">
           <motion.div
             initial={{ opacity: 0 }}
             whileInView={{ opacity: 1 }}
@@ -305,10 +452,10 @@ function App() {
             </p>
           </motion.div>
         </div>
-      </section>
+      </SceneWrapper>
 
       {/* ACT II: CONFRONTATION, TRIALS, AND TRIUMPH */}
-      <section id="act-2" className="relative min-h-screen py-32 px-4 bg-slate-900">
+      <SceneWrapper id="act-2-launchpad" index={3}>
         <div className="max-w-6xl mx-auto">
           <motion.h2
             initial={{ opacity: 0, y: 50 }}
@@ -352,8 +499,12 @@ function App() {
               </p>
             </div>
           </motion.div>
+        </div>
+      </SceneWrapper>
 
-          {/* Scene 6: The Training Montage (Hustle Montage) */}
+      {/* Scene 6: The Training Montage (Hustle Montage) */}
+      <SceneWrapper id="act-2-trials" index={4}>
+        <div className="max-w-6xl mx-auto">
           <h3 className="text-3xl font-bold text-center mb-12 text-gray-300">The Trials: The Relentless Pursuit of Skill</h3>
           <div className="grid md:grid-cols-3 gap-8 mb-24">
             {/* Card 1: Tester - Eureka Jump/Flash */}
@@ -417,8 +568,12 @@ function App() {
               <p className="text-lg text-gray-400">Training the future. Guiding the machine to see the world.</p>
             </motion.div>
           </div>
+        </div>
+      </SceneWrapper>
 
-          {/* Scene 7: The Creation (Split Screen, Dual Rotation) */}
+      {/* Scene 7: The Creation (Split Screen, Dual Rotation) */}
+      <SceneWrapper id="act-2-creation" index={5}>
+        <div className="max-w-6xl mx-auto">
           <motion.div
             initial={{ opacity: 0, y: 50 }}
             whileInView={{ opacity: 1, y: 0 }}
@@ -465,10 +620,10 @@ function App() {
             </div>
           </motion.div>
         </div>
-      </section>
+      </SceneWrapper>
 
       {/* ACT III: THE RETURN & THE MASTERY */}
-      <section id="act-3" className="relative min-h-screen py-32 px-4 bg-slate-950">
+      <SceneWrapper id="act-3-return" index={6}>
         <div className="max-w-6xl mx-auto">
           <motion.h2
             initial={{ opacity: 0, y: 50 }}
@@ -513,8 +668,43 @@ function App() {
               </p>
             </div>
           </motion.div>
+        </div>
+      </SceneWrapper>
 
-          {/* Scene 10: The Architect (Ken Burns Effect, Final Climax) */}
+      {/* Scene 9: The Mastery (Pulsing Focus) */}
+      <SceneWrapper id="act-3-mastery" index={7}>
+        <div className="max-w-6xl mx-auto">
+          <motion.div
+            initial={{ opacity: 0, scale: 0.9 }}
+            whileInView={{ opacity: 1, scale: 1 }}
+            transition={{ duration: 1.5 }}
+            viewport={{ once: true }}
+            className="text-center"
+          >
+            <h3 className="text-4xl font-bold text-yellow-400 mb-6">The Mastery: Ultimate Influence</h3>
+            <div className="relative w-96 h-96 mx-auto mb-10">
+              <motion.img
+                src={avatarBgBlueLanyard}
+                alt="The Mastery"
+                className="w-full h-full object-cover rounded-full"
+              />
+              {/* Pulsing Focus Effect */}
+              <motion.div
+                className="absolute inset-0 rounded-full shadow-2xl"
+                animate={{ boxShadow: ["0 0 0 0 rgba(255, 255, 0, 0.4)", "0 0 20px 10px rgba(255, 255, 0, 0.8)", "0 0 0 0 rgba(255, 255, 0, 0.4)"] }}
+                transition={{ duration: 3, repeat: Infinity, ease: "easeInOut" }}
+              />
+            </div>
+            <p className="text-xl text-gray-300 leading-relaxed mb-4">
+              Project Reviewer, Interview Lead. Guiding the next generation of architects. The ultimate influence.
+            </p>
+          </motion.div>
+        </div>
+      </SceneWrapper>
+
+      {/* Scene 10: The Architect (Ken Burns Effect, Final Climax) */}
+      <SceneWrapper id="act-3-architect" index={8}>
+        <div className="max-w-6xl mx-auto">
           <motion.div
             initial={{ opacity: 0 }}
             whileInView={{ opacity: 1 }}
@@ -545,46 +735,48 @@ function App() {
             </div>
           </motion.div>
         </div>
-      </section>
+      </SceneWrapper>
 
       {/* FINAL SCENE: THE JOURNEY CONTINUES */}
-      <section className="relative min-h-screen flex flex-col items-center justify-center bg-slate-950 px-4">
-        <motion.div
-          initial={{ opacity: 0, y: 50 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          transition={{ duration: 1.5 }}
-          viewport={{ once: true }}
-          className="text-center"
-        >
-          <h2 className="text-5xl font-black text-white mb-12">THE JOURNEY CONTINUES...</h2>
-          
-          <motion.img
-            src={avatarBgGardenBike}
-            alt="The Final Scene"
-            className="w-64 h-64 md:w-96 md:h-96 mx-auto mb-10 drop-shadow-2xl"
-            initial={{ scale: 0.8, rotate: -5 }}
-            whileInView={{ scale: 1, rotate: 0 }}
-            transition={{ type: "spring", stiffness: 100, delay: 0.5 }}
-          />
+      <SceneWrapper id="final-scene" index={9}>
+        <section className="relative min-h-screen flex flex-col items-center justify-center bg-slate-950 px-4">
+          <motion.div
+            initial={{ opacity: 0, y: 50 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            transition={{ duration: 1.5 }}
+            viewport={{ once: true }}
+            className="text-center"
+          >
+            <h2 className="text-5xl font-black text-white mb-12">THE JOURNEY CONTINUES...</h2>
+            
+            <motion.img
+              src={avatarBgGardenBike}
+              alt="The Final Scene"
+              className="w-64 h-64 md:w-96 md:h-96 mx-auto mb-10 drop-shadow-2xl"
+              initial={{ scale: 0.8, rotate: -5 }}
+              whileInView={{ scale: 1, rotate: 0 }}
+              transition={{ type: "spring", stiffness: 100, delay: 0.5 }}
+            />
 
-          <p className="text-3xl font-light text-gray-300 mb-8">
-            Now, let's build your next digital masterpiece.
-          </p>
+            <p className="text-3xl font-light text-gray-300 mb-8">
+              Now, let's build your next digital masterpiece.
+            </p>
 
-          <div className="flex justify-center gap-6">
-            <Button asChild className="bg-blue-600 hover:bg-blue-700 text-white text-lg px-6 py-3">
-              <a href="https://www.linkedin.com/in/mohammad-allam" target="_blank" rel="noopener noreferrer">
-                <Linkedin className="mr-2 h-5 w-5" /> Connect on LinkedIn
-              </a>
-            </Button>
-            <Button asChild className="bg-red-600 hover:bg-red-700 text-white text-lg px-6 py-3">
-              <a href="mailto:your.email@example.com">
-                <Mail className="mr-2 h-5 w-5" /> Send an Email
-              </a>
-            </Button>
-          </div>
-        </motion.div>
-      </section>
+            <div className="flex justify-center gap-6">
+              <Button asChild className="bg-blue-600 hover:bg-blue-700 text-white text-lg px-6 py-3">
+                <a href="https://www.linkedin.com/in/mohammad-allam" target="_blank" rel="noopener noreferrer">
+                  <Linkedin className="mr-2 h-5 w-5" /> Connect on LinkedIn
+                </a>
+              </Button>
+              <Button asChild className="bg-red-600 hover:bg-red-700 text-white text-lg px-6 py-3">
+                <a href="mailto:your.email@example.com">
+                  <Mail className="mr-2 h-5 w-5" /> Send an Email
+                </a>
+              </Button>
+            </div>
+          </motion.div>
+        </section>
+      </SceneWrapper>
 
       {/* FOOTER */}
       <footer className="py-4 text-center text-sm text-gray-600 bg-slate-950 border-t border-slate-800">
