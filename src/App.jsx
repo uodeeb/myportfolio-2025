@@ -650,7 +650,7 @@ function App() {
             />
             <div className="relative z-10">
               <video
-                src={tornUpVideo} // Reusing the imported video, but renaming the import to masterReturnsVideo for clarity
+                src={masterReturnsVideo} // Using the new video for Act III
                 alt="The Master Returns"
                 className="w-full h-full object-cover opacity-80"
                 style={{ height: '400px' }} // Set a fixed height for visual balance
