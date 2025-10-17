@@ -7,6 +7,7 @@ import './App.css'
 // Import assets - Real photo
 import heroVideo from './assets/doc-vid.mp4' // New Hero Video
 import photoReal from './assets/p.jpg'
+import tornUpVideo from './assets/torn-up.mp4'
 
 // --- AVATAR IMPORTS ---
 // Transparent PNGs (Used for main animated elements)
@@ -431,6 +432,16 @@ function App() {
 
       {/* Scene 3: The Breaking Point (Color Flash, Paper Tear) */}
       <SceneWrapper id="act-1-pivot" index={2}>
+        <div className="absolute inset-0 overflow-hidden">
+          <video
+            src={tornUpVideo}
+            className="w-full h-full object-cover opacity-20"
+            autoPlay
+            loop
+            muted
+            playsInline
+          />
+        </div>
         <div className="max-w-6xl mx-auto">
           <motion.div
             initial={{ opacity: 0 }}
