@@ -5,6 +5,7 @@ import { ExternalLink, Linkedin, Github, Mail, Play, Volume2, VolumeX, Scroll } 
 import './App.css'
 
 // Import assets - Real photo
+import heroVideo from './assets/doc-vid.mp4' // New Hero Video
 import photoReal from './assets/p.jpg'
 
 // --- AVATAR IMPORTS ---
@@ -282,10 +283,14 @@ function App() {
               transition={{ duration: 1.5, type: "spring", bounce: 0.4 }}
               className="mb-12"
             >
-              <img
-                src={avatarMain}
+              <video
+                src={heroVideo}
                 alt="Mohammad Allam - The Architect"
-                className="w-64 h-64 md:w-80 md:h-80 mx-auto drop-shadow-2xl"
+                className="w-64 h-64 md:w-80 md:h-80 mx-auto drop-shadow-2xl object-cover rounded-full"
+                autoPlay
+                loop
+                muted
+                playsInline
               />
             </motion.div>
 
