@@ -684,9 +684,9 @@ function App() {
             <h3 className="text-4xl font-bold text-yellow-400 mb-6">The Mastery: Ultimate Influence</h3>
             <div className="relative w-96 h-96 mx-auto mb-10">
               <motion.img
-                src={avatarBgBlueLanyard}
+                src={photoReal}
                 alt="The Mastery"
-                className="w-full h-full object-cover rounded-full"
+                className="w-full h-full object-cover rounded-full filter grayscale-0"
               />
               {/* Pulsing Focus Effect */}
               <motion.div
