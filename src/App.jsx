@@ -20,6 +20,12 @@ const avatarEntrepreneur = '/avatars/05.png' // Act II - The Creation (Entrepren
 const avatarResearcher = '/avatars/06.png' // Act II - The Trials
 const avatarGameDev = '/avatars/07.png' // Act II - The Creation (Game Dev)
 
+// New Videos
+import struggleVideo from './assets/struggle.mp4'
+import gamesVideo from './assets/games.mp4'
+import itiVideo from './assets/iti.mp4'
+import offerlnaVideo from './assets/offerlna.mp4'
+
 // JPEGs with Backgrounds (Used for dramatic effect/context)
 const avatarBgProfessional = '/avatars/08-bg-professional.jpeg' // Act III - The Architect (Final Frame)
 const avatarBgBlueSmile = '/avatars/09-bg-blue-smile.jpeg' // Act I - The First Step (Failure)
@@ -208,7 +214,7 @@ function App() {
             initial={customVariants.initial || transitionVariants.hidden}
             animate={customVariants.animate || transitionVariants.visible}
             exit={transitionVariants.exit}
-            className={`relative min-h-screen py-32 px-4 ${isCinemaMode ? 'fixed inset-0 w-full h-full' : ''}`}
+            className={`relative min-h-screen flex items-center justify-center py-32 px-4 ${isCinemaMode ? 'fixed inset-0 w-full h-full' : ''}`}
             style={isCinemaMode ? { zIndex: isEntering ? 10 : 5 } : {}}
           >
             {children}
@@ -235,7 +241,7 @@ function App() {
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         transition={{ delay: 2 }}
-        className="fixed top-6 right-6 z-50 flex space-x-3"
+        className="fixed top-6 right-6 z-50 flex space-x-3 opacity-70 hover:opacity-100 transition-opacity duration-300"
       >
         {/* Mode Toggle Button */}
         <Button
@@ -369,7 +375,7 @@ function App() {
         </motion.section>
       </SceneWrapper>
 
-      {/* ACT I: THE ORDINARY WORLD & THE CALL TO ADVENTURE */}
+      {/* THE ORDINARY WORLD & THE CALL TO ADVENTURE */}
       <SceneWrapper id="act-1-cage" index={1}>
         <div className="max-w-6xl mx-auto">
           <motion.h2
@@ -379,7 +385,7 @@ function App() {
             viewport={{ once: true }}
             className="text-5xl md:text-6xl font-black text-center mb-20 text-red-500/80"
           >
-            ACT I: THE ORDINARY WORLD
+            THE ORDINARY WORLD
           </motion.h2>
 
           {/* Scene 2: The Cage (Black & White, Film Jitter, Claustrophobic Zoom) */}
