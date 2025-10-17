@@ -450,15 +450,7 @@ function App() {
             viewport={{ once: true }}
             className="text-center mt-20"
           >
-            <motion.img
-              src={avatarPensive}
-              alt="The Doubt"
-              className="w-48 h-48 mx-auto mb-6 drop-shadow-2xl"
-              // Color Bleed/Flash Effect
-              initial={{ filter: 'grayscale(100%)' }}
-              whileInView={{ filter: 'grayscale(0%)' }}
-              transition={{ duration: 1.5, ease: "easeOut" }}
-            />
+            
             <h3 className="text-4xl font-bold text-yellow-400 mb-6">The Breaking Point</h3>
             <p className="text-2xl text-gray-300 leading-relaxed mb-6">
               In late 2015, the decision was made. The comfort was gone. The blueprint was <span className="font-bold text-red-500">torn up</span>.
